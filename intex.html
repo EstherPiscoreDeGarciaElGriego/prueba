@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Educativa 2026 - ET N°4</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: sans-serif; background: #f1f5f9; }
+        .bg-et4 { background-color: #2d6a4f; }
+        .tab-btn { padding: 10px 20px; font-weight: bold; color: white; opacity: 0.8; }
+        .tab-btn.active { border-bottom: 3px solid white; opacity: 1; }
+        .day-box { min-height: 100px; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+        .marker-bimestre { border-bottom: 5px solid #d946ef; }
+        .btn-toggle { border: 1px solid #cbd5e1; border-radius: 20px; padding: 4px 12px; font-size: 13px; transition: 0.2s; }
+        .btn-toggle.active { background: #2d6a4f; color: white; border-color: #2d6a4f; }
+    </style>
+</head>
+<body>
+
+    <!-- Header según Captura 1 -->
+    <header class="bg-et4 text-white p-6 shadow-lg">
+        <div class="max-w-6xl mx-auto flex items-center gap-4">
+            <div class="bg-white text-et4 rounded-full w-14 h-14 flex items-center justify-center font-bold">ET4</div>
+            <div>
+                <h1 class="text-xl font-bold uppercase">5ª Escuela Técnica N°4 República del Líbano</h1>
+                <p class="text-xs font-semibold opacity-90">Agenda Educativa 2026 - CABA</p>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-green-900 flex px-6 max-w-6xl mx-auto overflow-x-auto">
+        <button class="tab-btn active">Calendario</button>
+        <button class="tab-btn" onclick="abrirModal()">Registros del día</button>
+        <button class="tab-btn">Ver todos los registros</button>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-4">
+        <!-- Referencias de Colores -->
+        <div class="flex flex-wrap gap-3 mb-6 justify-center text-[10px] font-bold uppercase">
+            <span class="px-2 py-1 bg-green-200 rounded-full">Inicio bimestre</span>
+            <span class="px-2 py-1 bg-pink-200 rounded-full">Fin bimestre</span>
+            <span class="px-2 py-1 bg-orange-200 rounded-full">Feriado nacional</span>
+            <span class="px-2 py-1 bg-blue-200 rounded-full">Con registro</span>
+        </div>
+
+        <div class="bg-et4 text-white p-3 rounded-t-xl flex justify-between items-center font-bold uppercase">
+            <button onclick="cambiarMes(-1)">◀</button>
+            <span id="mesTit">Abril 2026</span>
+            <button onclick="cambiarMes(1)">▶</button>
+        </div>
+        <div id="calendar" class="grid grid-cols-7 gap-2 bg-white p-4 rounded-b-xl shadow-md text-center"></div>
+    </main>
+
+    <!-- Modal Formulario según Captura 2 -->
+    <div id="modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
+                <h3 class="font-bold text-et4">Registro del día</h3>
+                <button onclick="cerrarModal()" class="text-2xl">&times;</button>
+            </div>
+            
+            <form id="formRegistro" class="p-6 space-y-4 overflow-y-auto">
+                <p id="fDisplay" class="text-xs font-bold text-green-600 uppercase"></p>
+                
+                <div>
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block mb-2">Rol / Participantes</label>
+                    <div class="flex flex-wrap gap-2" id="gRol">
+                        <button type="button" class="btn-toggle active" onclick="selUnico(this, 'gRol')">Profesor/es</button>
+                        <button type="button" class="btn-toggle" onclick="selUnico(this, 'gRol')">Equipo de conducción</button>
+                        <button type="button" class="btn-toggle" onclick="selUnico(this, 'gRol')">DOE</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <select id="fAnio" class="border p-2 rounded-lg bg-slate-50"><option>-- Año --</option><option>1°</option><option>2°</option><option>3°</option><option>4°</option><option>5°</option><option>6°</option></select>
+                    <select id="fDiv" class="border p-2 rounded-lg bg-slate-50"><option>-- División --</option><option>1ª</option><option>2ª</option><option>3ª</option><option>4ª</option><option>5ª</option><option>6ª</option></select>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block mb-2">Área / Materia</label>
+                    <div class="flex flex-wrap gap-2 mb-2" id="gArea">
+                        <button type="button" class="btn-toggle active" onclick="selUnico(this, 'gArea')">Ciencias Sociales</button>
+                        <button type="button" class="btn-toggle" onclick="selUnico(this, 'gArea')">Ciencias Naturales</button>
+                        <button type="button" class="btn-toggle" onclick="selUnico(this, 'gArea')">Comunicación</button>
+                    </div>
+                    <input type="text" id="fMat" class="w-full border p-2 rounded-lg" placeholder="Nueva materia...">
+                </div>
+
+                <div class="flex items-center gap-4 bg-slate-100 p-3 rounded-xl w-fit">
+                    <input type="time" id="fHora" class="text-2xl font-bold bg-transparent" value="07:30">
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold uppercase text-slate-400 block mb-2">Categoría</label>
+                    <div class="flex flex-wrap gap-2" id="gCat">
+                        <button type="button" class="btn-toggle active" onclick="selUnico(this, 'gCat')">Acto escolar</button>
+                        <button type="button" class="btn-toggle" onclick="selUnico(this, 'gCat')">Reunión</button>
+                        <button type="button" class="btn-toggle" onclick="selUnico(this, 'gCat')">Evento educativo</button>
+                    </div>
+                </div>
+
+                <textarea id="fObs" class="w-full border p-3 rounded-xl" placeholder="Anotá lo que necesités..." rows="2"></textarea>
+                
+                <input type="hidden" id="fFecha">
+                <input type="hidden" id="fNombre" value="Usuario Agenda">
+
+                <button type="submit" class="w-full bg-et4 text-white py-4 rounded-xl font-bold shadow-lg">Guardar registro</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyOYrtzRvsxcGB3Y3lZJvPOUtdW0dh3NV9GAJyP5438Oqv6fRwYNbUfe9tsY0_lrmBL/exec";
+        let nav = new Date(2026, 3, 1);
+        let eventos = [];
+        const hitos = { "2026-04-30": "Fin Bimestre", "2026-12-18": "Fin Clases" };
+
+        function selUnico(btn, grupoId) {
+            document.querySelectorAll(`#${grupoId} .btn-toggle`).forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        async function init() {
+            const res = await fetch(SCRIPT_URL);
+            eventos = await res.json();
+            render();
+        }
+
+        function render() {
+            const grid = document.getElementById('calendar');
+            const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            document.getElementById('mesTit').innerText = `${meses[nav.getMonth()]} ${nav.getFullYear()}`;
+            grid.innerHTML = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"].map(d => `<div class="text-[10px] font-bold text-slate-400 py-2">${d}</div>`).join('');
+
+            const ini = new Date(nav.getFullYear(), nav.getMonth(), 1).getDay();
+            const fin = new Date(nav.getFullYear(), nav.getMonth() + 1, 0).getDate();
+
+            for(let i=0; i<ini; i++) grid.innerHTML += `<div></div>`;
+            for(let d=1; d<=fin; d++) {
+                const fStr = `${nav.getFullYear()}-${(nav.getMonth()+1).toString().padStart(2,'0')}-${d.toString().padStart(2,'0')}`;
+                const tiene = eventos.some(e => e.fecha === fStr);
+                const esHito = hitos[fStr];
+                grid.innerHTML += `
+                    <div class="day-box p-1 ${esHito ? 'marker-bimestre' : ''} ${tiene ? 'bg-blue-50' : ''}" onclick="abrirConFecha('${fStr}')">
+                        <span class="text-xs font-bold text-slate-500">${d}</span>
+                        <div class="space-y-1">${eventos.filter(e => e.fecha === fStr).map(e => `<div class="bg-et4 text-white text-[7px] p-0.5 rounded truncate">${e.materia}</div>`).join('')}</div>
+                    </div>`;
+            }
+        }
+
+        function abrirConFecha(f) {
+            document.getElementById('fFecha').value = f;
+            document.getElementById('fDisplay').innerText = f;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+
+        function cerrarModal() { document.getElementById('modal').classList.add('hidden'); }
+        function cambiarMes(n) { nav.setMonth(nav.getMonth() + n); render(); }
+
+        document.getElementById('formRegistro').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.innerText = "Guardando..."; btn.disabled = true;
+
+            const payload = {
+                fecha: document.getElementById('fFecha').value,
+                hora: document.getElementById('fHora').value,
+                rol: document.querySelector('#gRol .active').innerText,
+                nombre: document.getElementById('fNombre').value,
+                curso: document.getElementById('fAnio').value,
+                division: document.getElementById('fDiv').value,
+                area: document.querySelector('#gArea .active').innerText,
+                materia: document.getElementById('fMat').value,
+                categoria: document.querySelector('#gCat .active').innerText,
+                observaciones: document.getElementById('fObs').value
+            };
+
+            await fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+            location.reload();
+        };
+
+        init();
+    </script>
+</body>
+</html>
